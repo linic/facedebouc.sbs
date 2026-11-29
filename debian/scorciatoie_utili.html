@@ -7,6 +7,7 @@
 <a href="#date">date</a>
 <a href="#find">find</a>
 <a href="#git">git</a>
+<a href="#gpg">gpg</a>
 <a href="#grep">grep</a>
 <a href="#less">less</a>
 <a href="#lsof">lsof</a>
@@ -118,6 +119,15 @@ Host gitlab1
 	IdentityFile ~/.ssh/id_ed25519_gitlab1
 	IdentitiesOnly yes
 </pre></code>
+</p>
+
+<h1 id="gpg">gpg</h1>
+<p>
+<code>gpg --full-generate-key</code>
+<code>gpg --armor --export chiavemia > chiavemia.asc</code>
+<code>gpg --delete-secret-keys chiavemia</code>
+<code>gpg --delete-key chiavemia</code>
+<code>gpg --list-keys</code>
 </p>
 
 <h1 id="grep">grep</h1>
