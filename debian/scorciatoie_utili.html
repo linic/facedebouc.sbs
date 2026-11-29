@@ -97,6 +97,16 @@ git mergetool
 :diffget RE
 :diffget LO
 </pre></code>
+<code><pre>
+git fetch /path/to/repo.bundle main:refs/remotes/bundle/main
+git log --oneline dev..bundle/main      # what's new
+git switch dev
+git merge bundle/main                   # or: git rebase bundle/main
+
+git remote add bundle /path/to/repo.bundle
+git fetch bundle
+git merge bundle/main
+</pre></code>
 </p>
 <p><code>git clean -i a/b/*</code> per rimuovere i documenti temporanei</p>
 <p>
