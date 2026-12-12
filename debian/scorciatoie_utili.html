@@ -101,17 +101,18 @@ git mergetool
 sudo apt install -y git glab
 glab auth login
 
-git clone mio.bundle mio-codice
+git clone mio-repo.bundle mio-repo
 cd mio-codice
 
 git switch --orphan squashed
 git read-tree -u --reset main
-git commit -m "mio-codice"
+git commit -m "0.0.1"
 git branch -M squashed main
 git tag | xargs -r git tag -d
 git remote remove origin
 
-glab repo create mio-codice --public
+glab repo create mio-repo --public
+git remote add origin git@gitlab.com:<mio_utente>/mio-repo.git
 git push -u origin main
 </pre></code>
 <code><pre>
