@@ -98,6 +98,23 @@ git mergetool
 :diffget LO
 </pre></code>
 <code><pre>
+sudo apt install -y git glab
+glab auth login
+
+git clone mio.bundle mio-codice
+cd mio-codice
+
+git switch --orphan squashed
+git read-tree -u --reset main
+git commit -m "mio-codice"
+git branch -M squashed main
+git tag | xargs -r git tag -d
+git remote remove origin
+
+glab repo create mio-codice --public
+git push -u origin main
+</pre></code>
+<code><pre>
 git fetch /path/to/repo.bundle main:refs/remotes/bundle/main
 git log --oneline dev..bundle/main      # what's new
 git switch dev
@@ -106,6 +123,20 @@ git merge bundle/main                   # or: git rebase bundle/main
 git remote add bundle /path/to/repo.bundle
 git fetch bundle
 git merge bundle/main
+
+git bundle list-heads mio.bundle
+b=$(realpath mio.bundle)
+tmp=$(mktemp -d)
+git init -q --bare "$tmp"
+git -C "$tmp" fetch -q "$b" 'refs/heads/*:refs/heads/*'
+
+git -C "$tmp" log --stat main
+git -C "$tmp" ls-tree -r --name-only main
+git -C "$tmp" show main:README.md
+git -C "$tmp" show main~1:config.mk
+git -C "$tmp" diff main~1 main
+
+rm -rf "$tmp"
 </pre></code>
 </p>
 <p><code>git clean -i a/b/*</code> per rimuovere i documenti temporanei</p>
