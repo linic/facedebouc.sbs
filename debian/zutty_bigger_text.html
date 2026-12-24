@@ -1,0 +1,83 @@
+<!DOCTYPE html><html><head><title>Bigger terminal text with zutty on Debian 13</title><meta charset="UTF-8"></head>
+<body>
+<h1 id="bigger-terminal-text-with-zutty-on-debian-13">Bigger terminal
+text with <code>zutty</code> on Debian 13</h1>
+<h2 id="goal">Goal</h2>
+<p>Get larger text in the terminal on a 4K screen, with an FLTK desktop
+started by <code>startx</code>.</p>
+<h2 id="experience-1-find-which-terminal-is-running">Experience 1: Find
+which terminal is running</h2>
+<p><strong>Result:</strong> the terminal is <code>zutty</code>.</p>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li><code>ps -o comm= -p $PPID</code> answers <code>tmux: server</code>
+inside <code>tmux</code>, which hides the terminal.</li>
+<li><code>pstree -s $(tmux display -p '#{client_pid}')</code> shows the
+programs above the <code>tmux</code> client. It showed
+<code>x-terminal-emul</code> (a truncated name).</li>
+<li><code>readlink -f /usr/bin/x-terminal-emulator</code> gives the real
+program: <code>/usr/bin/zutty</code>.</li>
+</ul>
+<p>Note: if <code>pstree</code> is not find,
+<code>sudo apt search pstree</code> reveals <code>psmisc</code> contains
+it and <code>sudo apt install psmisc</code> installs it.</p>
+<h2 id="experience-2-try-a-bigger-font">Experience 2: Try a bigger
+font</h2>
+<p><strong>Result:</strong> the text is readable.</p>
+<pre class="bash"><code>zutty -font DejaVuSansMono -fontsize 32</code></pre>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li>The default font, <code>9x18</code>, is a small bitmap font.
+<code>DejaVuSansMono</code> is scalable, and <code>-fontsize</code> is
+then its height in pixels.</li>
+<li>If the font is not found:
+<code>sudo apt install fonts-dejavu-core</code>.</li>
+<li>This warning appears and is harmless:</li>
+</ul>
+<pre><code>Warning: Failed to load double-width font: /usr/share/fonts/X11/misc/18x18ja.pcf.gz: size mismatch, expected px=42, got: 18</code></pre>
+<ul>
+<li>It concerns the second font, used for double-width (Chinese,
+Japanese, Korean) characters. Those may show as empty boxes.</li>
+</ul>
+<h2 id="experience-3-keep-the-setting">Experience 3: Keep the
+setting</h2>
+<p><strong>Result:</strong> new <code>zutty</code> windows use the
+bigger font.</p>
+<p>Add to <code>~/.Xresources</code>:</p>
+<pre><code>Zutty.font: DejaVuSansMono
+Zutty.fontsize: 36</code></pre>
+<p>Then load it:</p>
+<pre class="bash"><code>xrdb -merge ~/.Xresources</code></pre>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li>Close the terminal, open a new one, then run
+<code>tmux attach</code> to get the session back.</li>
+<li>Debian loads <code>~/.Xresources</code> when the X session starts.
+With your own <code>~/.xinitrc</code>, add the <code>xrdb</code> line to
+it, above the line that starts the desktop.</li>
+</ul>
+<h2 id="other-option-lower-the-resolution-not-tried">Other option: lower
+the resolution (not tried)</h2>
+<pre class="bash"><code>xrandr
+xrandr --output HDMI-1 --mode 1920x1080</code></pre>
+<ul>
+<li>The first command lists the outputs and modes. Replace
+<code>HDMI-1</code> with your output.</li>
+<li>On a 4K screen, <code>1920x1080</code> uses exactly 2x2 physical
+pixels per pixel, so it usually looks cleaner than
+<code>2560x1440</code>.</li>
+<li>To keep it, put the second command in <code>~/.xsessionrc</code>, or
+in your own <code>~/.xinitrc</code> if you have one.</li>
+</ul>
+<h2 id="about-zutty">About <code>zutty</code></h2>
+<ul>
+<li>A terminal for X11, written in C++ by Tom Szilagyi, which draws its
+text on the GPU with OpenGL ES compute shaders.</li>
+<li>It is a niche choice compared with <code>xterm</code> or the desktop
+terminals.</li>
+<li><code>update-alternatives --list x-terminal-emulator</code> lists
+the other terminals installed.</li>
+<li>To read: <a href="https://tomscii.sig7.se/zutty">“How Zutty
+works”</a>, linked from the project page.</li>
+</ul>
+</body></html>
