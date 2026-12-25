@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><title>Suspend Debian 13 from the terminal (s2idle)</title><meta charset="UTF-8"></head>
+<body>
+<h1 id="suspend-debian-13-from-the-terminal-s2idle">Suspend Debian 13
+from the terminal (<code>s2idle</code>)</h1>
+<h2 id="goal">Goal</h2>
+<p>Put the computer to sleep from the terminal, keeping the session in
+RAM, without hibernating.</p>
+<h2 id="experience-suspend-with-s2idle">Experience: suspend with
+<code>s2idle</code></h2>
+<pre class="bash"><code>systemctl suspend</code></pre>
+<p><strong>Result:</strong> it works. The monitor and the mouse turn
+off. The fans of the box stay on. Pressing keys on the keyboard several
+times wakes the computer.</p>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li><code>s2idle</code> (suspend-to-idle) is a software-only suspend:
+programs are frozen, devices go into low-power states and the CPUs go
+idle.</li>
+<li>The fans probably stay on because the machine itself is not powered
+down. This was not checked further.</li>
+<li>Over SSH, <code>sudo systemctl suspend</code> may be needed.</li>
+</ul>
+<h2 id="which-kind-of-sleep-will-be-used">Which kind of sleep will be
+used?</h2>
+<pre class="bash"><code>cat /sys/power/mem_sleep</code></pre>
+<p>The word in brackets is the one in use, for example
+<code>[s2idle] deep</code>.</p>
+<ul>
+<li><code>s2idle</code>: light sleep, described above.</li>
+<li><code>deep</code>: suspend-to-RAM (ACPI S3). Despite its name, it is
+not hibernation. Everything but the RAM is powered down, so it saves
+more power.</li>
+</ul>
+<p>If <code>deep</code> is in the list, this selects it until the next
+reboot (not tested):</p>
+<pre class="bash"><code>echo deep | sudo tee /sys/power/mem_sleep</code></pre>
+<h2 id="reference">Reference</h2>
+<ul>
+<li><a
+href="https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html">System
+Sleep States</a>, Linux kernel documentation</li>
+</ul>
+</body></html>
