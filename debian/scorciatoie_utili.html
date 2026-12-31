@@ -140,6 +140,16 @@ git -C "$tmp" diff main~1 main
 rm -rf "$tmp"
 </pre></code>
 </p>
+<p>
+Quando <code>origin</code> punta ancora a un bundle e deve puntare a gitlab:
+<code><pre>
+git remote rename origin bundle
+git remote add origin https://gitlab.com/&lt;mio_utente&gt;/mio-repo
+git remote -v
+</pre></code>
+<code>git remote remove bundle</code> per rimuovere in seguito il remote <code>bundle</code> e i suoi rami
+<code>bundle/*</code>. Il documento <code>.bundle</code>, i rami locali e i commit restano.
+</p>
 <p><code>git clean -i a/b/*</code> per rimuovere i documenti temporanei</p>
 <p>
 <a href="https://stackoverflow.com/questions/11200237/how-do-i-get-git-to-default-to-ssh-and-not-https-for-new-repositories">
