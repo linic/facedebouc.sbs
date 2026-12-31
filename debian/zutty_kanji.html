@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><title>Show kanji in zutty on Debian 13</title><meta charset="UTF-8"></head>
+<body>
+<h1 id="show-kanji-in-zutty-on-debian-13">Show kanji in
+<code>zutty</code> on Debian 13</h1>
+<h2 id="goal">Goal</h2>
+<p>Read Japanese text in <code>zutty</code> on a 4K screen. Kanji and
+kana show as empty boxes.</p>
+<h2 id="why-there-are-boxes">Why there are boxes</h2>
+<p><code>zutty</code> takes its characters from two fonts:</p>
+<ul>
+<li><code>-font</code>: the main font.</li>
+<li><code>-dwfont</code>: the double-width font, for Japanese, Chinese
+and Korean characters. The default is <code>18x18ja</code>.</li>
+</ul>
+<p><code>zutty</code> searches for both by file name. It does not use
+<code>fontconfig</code>, so installing a Japanese font is not enough:
+<code>zutty</code> must be told its name.</p>
+<p>With <code>DejaVuSansMono</code> as the main font and
+<code>-fontsize 32</code>, the default <code>18x18ja</code> cannot be
+used. It is a bitmap font of one fixed size, and <code>zutty</code> says
+so when started from another terminal (the number after <code>px=</code>
+depends on the font size):</p>
+<pre><code>Warning: Failed to load double-width font: /usr/share/fonts/X11/misc/18x18ja.pcf.gz: size mismatch, expected px=42, got: 18</code></pre>
+<h2
+id="experience-1-keep-18x18ja-and-use-its-matching-main-font">Experience
+1: keep <code>18x18ja</code> and use its matching main font</h2>
+<pre><code>Zutty.font: 9x18
+Zutty.fontsize: 32
+Zutty.dwfont: 18x18ja</code></pre>
+<p><strong>Result:</strong> the text is too small on a 4K screen.</p>
+<p><strong>Explanation:</strong> <code>9x18</code> and
+<code>18x18ja</code> are bitmap fonts, so <code>fontsize</code> does not
+enlarge them.</p>
+<h2 id="experience-2-a-scalable-japanese-font">Experience 2: a scalable
+Japanese font</h2>
+<pre class="bash"><code>sudo apt install fonts-dejavu-core fonts-vlgothic</code></pre>
+<p>Add to <code>~/.Xresources</code>:</p>
+<pre><code>Zutty.font: DejaVuSansMono
+Zutty.fontsize: 32
+Zutty.dwfont: VL-Gothic</code></pre>
+<p>Load it, then open a new <code>zutty</code>:</p>
+<pre class="bash"><code>xrdb -merge ~/.Xresources
+zutty</code></pre>
+<p>To test:</p>
+<pre class="bash"><code>echo &#39;漢字 日本語 かな&#39;</code></pre>
+<p><strong>Result:</strong> it works. Kanji and kana show, at the same
+size setting as the rest of the text.</p>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li><code>VL-Gothic</code> is scalable, so it follows
+<code>fontsize</code>.</li>
+<li>The name matches the file <code>VL-Gothic-Regular.ttf</code>. To see
+the installed files:
+<code>find /usr/share/fonts -name 'VL-Gothic*'</code>.</li>
+</ul>
+<h2 id="with-tmux-already-running">With <code>tmux</code> already
+running</h2>
+<p><code>zutty</code> reads its settings only when it starts. To move a
+<code>tmux</code> session to a new window:</p>
+<ol type="1">
+<li>Detach: <code>Ctrl-b</code>, then <code>d</code>.</li>
+<li>Close the window and open a new <code>zutty</code>.</li>
+<li>Run <code>tmux attach</code>.</li>
+</ol>
+<h2 id="other-font-not-tried">Other font (not tried)</h2>
+<p><code>fonts-wqy-zenhei</code>, with
+<code>Zutty.dwfont: wqy-zenhei</code>, covers more characters, but some
+kanji take their Chinese shape.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="./zutty_bigger_text.html">Bigger terminal text with
+<code>zutty</code></a></li>
+<li><a
+href="https://tomscii.sig7.se/zutty/doc/USAGE.html"><code>zutty</code>
+user guide</a>, font options</li>
+</ul>
+</body></html>

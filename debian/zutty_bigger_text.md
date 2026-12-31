@@ -34,7 +34,7 @@ zutty -font DejaVuSansMono -fontsize 32
 Warning: Failed to load double-width font: /usr/share/fonts/X11/misc/18x18ja.pcf.gz: size mismatch, expected px=42, got: 18
 ```
 
-- It concerns the second font, used for double-width (Chinese, Japanese, Korean) characters. Those may show as empty boxes.
+- It concerns the second font, used for double-width (Chinese, Japanese, Korean) characters. Those show as empty boxes: see [Show kanji in `zutty`](./zutty_kanji.html).
 
 ## Experience 3: Keep the setting
 
