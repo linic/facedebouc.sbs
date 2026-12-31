@@ -80,4 +80,5 @@ echo '漢字 日本語 かな'
 ## See also
 
 - [Bigger terminal text with `zutty`](./zutty_bigger_text.html)
+- [Show kanji in `xterm` on Tiny Core Linux 17.x](../tiny_core_linux/xterm_kanji.html)
 - [`zutty` user guide](https://tomscii.sig7.se/zutty/doc/USAGE.html), font options

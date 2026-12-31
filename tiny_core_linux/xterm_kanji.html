@@ -1,0 +1,208 @@
+<!DOCTYPE html><html><head><title>Show kanji in xterm on Tiny Core Linux 17.x</title><meta charset="UTF-8"></head>
+<body>
+<h1 id="show-kanji-in-xterm-on-tiny-core-linux-17.x">Show kanji in
+<code>xterm</code> on Tiny Core Linux 17.x</h1>
+<h2 id="goal">Goal</h2>
+<p>Read Japanese text in a terminal of Tiny Core Linux. The text console
+shows kanji and kana as small blocks, and <code>aterm</code>, the usual
+terminal in X, shows other characters: even <code>française</code>
+becomes <code>franÃ§aise</code>.</p>
+<h2 id="what-works">What works</h2>
+<p>In X:</p>
+<pre class="bash"><code>tce-load -wi xterm unifont
+cat &gt;&gt; ~/.Xdefaults &lt;&lt; &#39;EOF&#39;
+XTerm*locale: false
+XTerm*utf8: always
+XTerm*faceName: Unifont
+XTerm*faceSize: 12
+EOF
+xterm</code></pre>
+<p>To test, in the new window:</p>
+<pre class="bash"><code>echo &#39;漢字 日本語 かな&#39;</code></pre>
+<p>This is enough to read text. For <code>tmux</code> and
+<code>vim</code>, see experience 3.</p>
+<h2 id="why-it-doesnt-work-without-settings">Why it doesn’t work without
+settings</h2>
+<ul>
+<li><strong>The console:</strong> its fonts hold 512 characters at most,
+and Japanese needs thousands. No setting changes that, so it takes a
+terminal in X.</li>
+<li><strong>The font:</strong> <code>unifont.tcz</code> (11 MB) has
+kanji, kana and accented letters. Without it, <code>xterm</code> draws
+boxes.</li>
+<li><strong>The language:</strong> Tiny Core’s is <code>C</code> unless
+you change it, and <code>C</code> isn’t UTF-8. <code>xterm</code>
+follows it, and reads each byte of a kanji as one character.</li>
+</ul>
+<h2 id="experience-1-options-of-xterm">Experience 1: options of
+<code>xterm</code></h2>
+<pre class="bash"><code>xterm -u8 -fa Unifont -fs 12</code></pre>
+<p><strong>Result:</strong> the font is right, the characters are wrong:
+<code>franÃ§aise</code>.</p>
+<pre class="bash"><code>xterm +lc -u8 -fa Unifont -fs 12</code></pre>
+<p><strong>Result:</strong> it works.</p>
+<p><strong>Explanation:</strong> <code>-u8</code> means UTF-8, but the
+language of the system wins over it. <code>+lc</code> tells
+<code>xterm</code> not to follow that language.</p>
+<p><code>uxterm</code>, which comes with <code>xterm</code>, is meant to
+do this by itself. Here it doesn’t open: it looks for a UTF-8 language,
+and Tiny Core has none installed.</p>
+<h2 id="experience-2-keep-the-settings">Experience 2: keep the
+settings</h2>
+<p>The four lines of <code>~/.Xdefaults</code> above are the same
+options:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Line in <code>~/.Xdefaults</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+lc</code></td>
+<td><code>XTerm*locale: false</code></td>
+</tr>
+<tr class="even">
+<td><code>-u8</code></td>
+<td><code>XTerm*utf8: always</code></td>
+</tr>
+<tr class="odd">
+<td><code>-fa Unifont</code></td>
+<td><code>XTerm*faceName: Unifont</code></td>
+</tr>
+<tr class="even">
+<td><code>-fs 12</code></td>
+<td><code>XTerm*faceSize: 12</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Result:</strong> <code>xterm</code> alone, without options,
+shows Japanese.</p>
+<p><strong>Explanation:</strong> <code>xterm</code> reads this file each
+time it starts, so open a new window after a change. If
+<code>/home</code> is in RAM, save the file with
+<code>filetool.sh -b</code>.</p>
+<h2 id="experience-3-a-utf-8-language-for-tmux-and-vim">Experience 3: a
+UTF-8 language, for <code>tmux</code> and <code>vim</code></h2>
+<p>The settings above are only for <code>xterm</code>. The programs
+inside it still see the language <code>C</code>:</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 25%" />
+<col style="width: 51%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>With <code>C</code></th>
+<th>With <code>fr_CA.UTF-8</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tmux</code></td>
+<td>doesn’t start:
+<code>need UTF-8 locale (LC_CTYPE) but have ANSI_X3.4-1968</code></td>
+<td>works</td>
+</tr>
+<tr class="even">
+<td><code>vim</code></td>
+<td>wrong characters</td>
+<td>works</td>
+</tr>
+<tr class="odd">
+<td><code>vi</code> (BusyBox)</td>
+<td>works</td>
+<td>not tried</td>
+</tr>
+<tr class="even">
+<td><code>uxterm -fa Unifont -fs 12</code></td>
+<td>doesn’t open</td>
+<td>works</td>
+</tr>
+<tr class="odd">
+<td><code>aterm</code></td>
+<td>wrong characters</td>
+<td>wrong characters</td>
+</tr>
+</tbody>
+</table>
+<p>To install a UTF-8 language:</p>
+<pre class="bash"><code>tce-load -wil getlocale
+sudo getlocale.sh</code></pre>
+<ol type="1">
+<li>In the list, check a language that ends with
+<code>UTF-8/UTF-8</code>, with the space bar. It doesn’t have to be
+Japanese: this page was tested with <code>fr_CA.UTF-8/UTF-8</code>.</li>
+<li>Add it to the boot options, on the <code>APPEND</code> line of
+<code>extlinux.conf</code>: <code>lang=fr_CA.UTF-8</code>.</li>
+<li>Reboot.</li>
+</ol>
+<p><strong>Result:</strong> <code>tmux</code> and <code>vim</code> show
+Japanese in <code>xterm</code>. Of the four lines in
+<code>~/.Xdefaults</code>, only the two about the font are still needed.
+The other two do no harm.</p>
+<p><strong>Explanation:</strong></p>
+<ul>
+<li><code>getlocale.sh</code> makes an extension,
+<code>mylocale.tcz</code>, and adds it to <code>onboot.lst</code>.
+<code>getlocale</code> itself isn’t needed after that, so
+<code>-l</code> keeps it out of <code>onboot.lst</code>.</li>
+<li>It works in RAM, and needs a lot of it. With 128 MB and two
+languages checked, memory ran out and one language was missing. With 256
+MB and one language, it took 14 seconds.</li>
+<li>On a computer with less, make <code>mylocale.tcz</code> on another
+one. <a href="./debut_a_tmux.html">Du début jusqu’à
+<code>tmux</code></a> shows this with a ThinkPad 560Z (in French).</li>
+</ul>
+<p>To stay with <code>C</code>, <code>vim</code> only needs this line in
+<code>~/.vimrc</code>:</p>
+<pre><code>set encoding=utf-8</code></pre>
+<p><code>tmux</code> has no such setting: <code>tmux -u</code> doesn’t
+start either.</p>
+<h2 id="other-sizes-and-fonts">Other sizes and fonts</h2>
+<ul>
+<li><strong>Bigger:</strong> <code>-fs 24</code>. Unifont is drawn on a
+grid of 16 pixels, which is size 12 here, so 12, 24 and 36 are the sharp
+sizes.</li>
+<li><strong>Smoother letters:</strong> two fonts, as with
+<code>zutty</code>. <code>-fd</code> is the font for double-width
+characters:</li>
+</ul>
+<pre class="bash"><code>tce-load -wi dejavu-fonts-ttf
+xterm +lc -u8 -fa &#39;DejaVu Sans Mono&#39; -fd Unifont -fs 12</code></pre>
+<ul>
+<li><strong><code>wqy-zenhei-fonts-ttf.tcz</code></strong> (8 MB) has
+Japanese too, but its letters are too far apart in
+<code>xterm</code>.</li>
+</ul>
+<h2 id="what-still-doesnt-work">What still doesn’t work</h2>
+<ul>
+<li><code>ls</code> shows <code>???.txt</code> for a file named
+<code>日本語.txt</code>, in any language. It’s BusyBox’s
+<code>ls</code>: the file’s name is right, and <code>echo *</code> shows
+it.</li>
+<li>Unifont doesn’t draw the tilde of the phonetic alphabet’s nasal
+vowels: <code>bɔ̃</code> looks like <code>bɔ</code>.</li>
+<li>Typing Japanese needs an input method (not tried).</li>
+</ul>
+<h2 id="tested-with">Tested with</h2>
+<p>Tiny Core Linux 17.1 x86, <code>Xvesa</code>, <code>xterm</code> 399
+and <code>unifont</code> 12.1.03, in QEMU on an emulated 486, not on a
+real computer. <code>xterm</code> with Unifont used 13 MB of RAM, and
+<code>aterm</code> 3 MB.</p>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="../debian/zutty_kanji.html">Show kanji in
+<code>zutty</code> on Debian 13</a></li>
+<li><a
+href="https://invisible-island.net/xterm/manpage/xterm.html"><code>xterm</code>
+manual</a>, options and resources</li>
+<li><a
+href="https://gitlab.com/linichotmailca/espeak-ng-tcz"><code>espeak-ng-tcz</code></a>,
+which reads Japanese aloud: <code>make film</code> shows it in this
+terminal</li>
+</ul>
+</body></html>
